@@ -1,0 +1,60 @@
+
+name: Build Bergamot Translator - Windows x64
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-windows.yml"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "src/**"
+      - "crates/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build translate.exe
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Check build tools
+        shell: pwsh
+        run: |
+          rustc --version
+          cargo --version
+          cmake --version
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build translator CLI
+        run: cargo build --release --no-default-features --features translate-cli --bin translate
+
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          if (!(Test-Path "target/release/translate.exe")) {
+            throw "translate.exe was not generated!"
+          }
+          Get-Item "target/release/translate.exe" |
+            Select-Object Name, Length
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bergamot-Translator-Windows-x64
+          path: target/release/translate.exe
+          if-no-files-found: error
+          retention-days: 14
