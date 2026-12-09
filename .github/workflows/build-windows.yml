@@ -23,25 +23,35 @@ jobs:
       CMAKE_GENERATOR: Ninja
       CC: clang-cl
       CXX: clang-cl
+      CMAKE_POLICY_VERSION_MINIMUM: "3.5"
       SLIMT_ENABLE_LTO: "0"
 
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Install LLVM and Ninja
-        shell: pwsh
-        run: |
-          choco install llvm ninja --yes --no-progress
-
-          "$env:ProgramFiles\LLVM\bin" |
-            Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-
-          "$env:ChocolateyInstall\bin" |
-            Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-
       - name: Setup MSVC environment
         uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Select Visual Studio bundled Clang
+        shell: pwsh
+        run: |
+          $llvmPath = Join-Path $env:VCINSTALLDIR "Tools\Llvm\x64\bin"
+
+          if (!(Test-Path "$llvmPath\clang-cl.exe")) {
+            throw "Visual Studio bundled clang-cl was not found: $llvmPath"
+          }
+
+          $llvmPath |
+            Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+          Write-Host "Selected compiler:"
+          & "$llvmPath\clang-cl.exe" --version
+
+      - name: Install Ninja
+        shell: pwsh
+        run: |
+          choco install ninja --yes --no-progress
 
       - name: Check native build tools
         shell: pwsh
@@ -49,6 +59,7 @@ jobs:
           clang-cl --version
           ninja --version
           cmake --version
+          where.exe clang-cl
           where.exe link
 
       - name: Setup Rust
