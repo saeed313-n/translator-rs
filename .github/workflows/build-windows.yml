@@ -1,4 +1,4 @@
-
+```yaml
 name: Build Bergamot Translator - Windows x64
 
 on:
@@ -23,6 +23,7 @@ jobs:
       CMAKE_GENERATOR: Ninja
       CC: clang-cl
       CXX: clang-cl
+      CXXFLAGS: /EHsc
       CMAKE_POLICY_VERSION_MINIMUM: "3.5"
       SLIMT_ENABLE_LTO: "0"
 
@@ -90,3 +91,4 @@ jobs:
           path: target/release/translate.exe
           if-no-files-found: error
           retention-days: 14
+```
