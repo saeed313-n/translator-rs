@@ -1,4 +1,4 @@
-```yaml
+
 name: Build Bergamot Translator - Windows x64
 
 on:
@@ -91,4 +91,3 @@ jobs:
           path: target/release/translate.exe
           if-no-files-found: error
           retention-days: 14
-```
